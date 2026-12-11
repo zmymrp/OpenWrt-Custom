@@ -18,13 +18,13 @@ on:
       device_choice:
         description: '选择型号(device-env.sh中的编号)'
         required: false
-        default: 5
+        default: 1
         type: number
       config_tag:
         type: choice
         required: true
         description: '选择配置版本'
-        default: 'func'
+        default: 'clean'
         options:
           - clean
           - basic
@@ -195,7 +195,14 @@ jobs:
         grep 'ERROR:' make_download.log | xargs -i echo "::warning:: [Download Trial 2]" {}
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
-
+        
+    - name: add Customer script
+      run: |
+        cd openwrt
+        mkdir -p files/www/cgi-bin
+        cp -r $GITHUB_WORKSPACE/cgi/* files/www/cgi-bin/
+        chmod +x files/www/cgi-bin/*
+        
     - name: SSH Before Compile
       uses: mxschmitt/action-tmate@v3
       with:
@@ -340,7 +347,7 @@ jobs:
       uses: softprops/action-gh-release@v1
       if: env.UPLOAD_RELEASE == 'true' && steps.transfer.conclusion == 'success' && !cancelled()
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_TOKEN: ${{ secrets.actions_release }}
       with:
         tag_name: ${{ steps.transfer.outputs.release_tag }}
         body_path: release.txt
@@ -359,4 +366,4 @@ jobs:
         keep_latest: 3
         delete_tags: true
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_TOKEN: ${{ secrets.actions_release }}

@@ -14,13 +14,19 @@
 # Sys config modification
 #=========================================
 echo '修改网关地址'
-sed -i 's/192.168.1.1/192.168.199.1/g' package/base-files/files/bin/config_generate
+sed -i 's/192.168.1.1/192.168.2.1/g' package/base-files/luci2/bin/config_generate
 
-# echo '修改时区'
-# sed -i "s/'UTC'/'CST-8'\n        set system.@system[-1].zonename='Asia\/Shanghai'/g" package/base-files/files/bin/config_generate
+echo '修改时区'
+sed -i "s/'UTC'/'CST-8'\n        set system.@system[-1].zonename='Asia\/Shanghai'/g" package/base-files/luci2/bin/config_generate
 
 echo '修改机器名称'
-sed -i 's/OpenWrt/Gee_1s/g' package/base-files/files/bin/config_generate
+sed -i 's/LEDE/Sichuang/g' package/base-files/luci2/bin/config_generate
+
+echo '修改ssid和密码'
+sed -i '/set wireless.default_radio${devidx}.ssid=LEDE/a set wireless.default_radio${devidx}.key=12345678' package/kernel/mac80211/files/lib/wifi/mac80211.sh
+sed -i 's/LEDE/Sichuang_QunKong/g' package/kernel/mac80211/files/lib/wifi/mac80211.sh
+sed -i 's/encryption=none/encryption=psk2/g' package/kernel/mac80211/files/lib/wifi/mac80211.sh
+
 
 target_inf() {
     #=========================================
@@ -167,6 +173,6 @@ fi
 sed -i 's/^[ \t]*//g' .config
 # make defconfig
 # diff .config default.config --color
-
+cat .config
 # diff的返回值1会导致github actions出错，用这个来盖过去
 echo "[脚本完成] diy-part2.sh 结束，已生成 .config 文件"
